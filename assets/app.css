@@ -63,15 +63,13 @@ h1,h2,h3,p{margin-top:0}
   border:1px solid var(--line);border-radius:38px;box-shadow:var(--glass-shadow);
   backdrop-filter:blur(28px) saturate(165%);-webkit-backdrop-filter:blur(28px) saturate(165%)
 }
-.login-logo{
-  width:142px;height:142px;margin:0 auto 1.15rem;padding:.55rem;display:grid;place-items:center;
-  border-radius:38px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(214,235,255,.58));
-  border:1px solid rgba(255,255,255,.9);
-  box-shadow:0 22px 48px rgba(74,137,216,.22),inset 0 2px 3px #fff,inset 0 -12px 24px rgba(111,174,245,.16)
-}
-.login-logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:30px}
+.login-logo{width:min(190px,58vw);margin:0 auto 1rem;display:grid;place-items:center}
+.login-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 24px rgba(52,112,190,.20))}
 .login-card h1{font-size:2rem;line-height:1.35;margin-bottom:.35rem;letter-spacing:-.02em}
-.stack{display:grid;gap:1rem;margin-top:1.35rem;text-align:right}
+.stack{display:grid;gap:1rem;margin-top:1.35rem;text-align:center}
+.login-card .field{text-align:center}
+.login-card .field input{text-align:center}
+.login-card .error{text-align:center}
 .setup-hint{margin:1rem 0 0;padding:.85rem;border-radius:18px;background:rgba(255,244,196,.68);color:#735400;line-height:1.9;border:1px solid rgba(255,255,255,.8)}
 
 /* قاب برنامه */
@@ -84,12 +82,8 @@ h1,h2,h3,p{margin-top:0}
   backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%)
 }
 .appbar-brand{display:flex;align-items:center;gap:.7rem;min-width:0}
-.logo-chip{
-  width:50px;height:50px;padding:3px;display:grid;place-items:center;flex:0 0 auto;border-radius:17px;
-  background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.92);
-  box-shadow:0 10px 24px rgba(74,137,216,.20),inset 0 1px 0 #fff
-}
-.logo-chip img{display:block;width:100%;height:100%;object-fit:cover;border-radius:14px}
+.logo-chip{width:56px;height:52px;display:grid;place-items:center;flex:0 0 auto}
+.logo-chip img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 10px rgba(52,112,190,.20))}
 .appbar-title{display:flex;flex-direction:column;line-height:1.3}
 .appbar-title strong{font-size:1.05rem}
 .appbar-title span{color:var(--muted);font-size:.76rem;white-space:nowrap}
@@ -360,7 +354,7 @@ h1,h2,h3,p{margin-top:0}
 }
 @media(max-width:560px){
   .appbar{top:.5rem;height:64px;margin-inline:.55rem;padding-inline:.55rem;border-radius:22px}
-  .logo-chip{width:46px;height:46px}
+  .logo-chip{width:52px;height:48px}
   .appbar-title span{display:none}
   .shell{padding-inline:.8rem}
   .page-head{align-items:flex-start}
@@ -374,6 +368,6 @@ h1,h2,h3,p{margin-top:0}
   .task-action{padding-inline:.68rem}
   .bottom-nav{inset-inline:.55rem;border-radius:26px}
   .login-card{padding-inline:1.2rem;border-radius:34px}
-  .login-logo{width:128px;height:128px;border-radius:34px}
+  .login-logo{width:min(176px,56vw)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

@@ -222,6 +222,8 @@
     renderProducts();
   }
   function showView(name) {
+    const pageTitles = { dashboard: 'امروز', add: 'ثبت محصول', products: 'محصولات', print: 'چاپ فرم' };
+    $('appbarPageTitle').textContent = pageTitles[name] || 'امروز';
     document.querySelectorAll('[data-view-panel]').forEach(panel => {
       panel.classList.toggle('is-active', panel.dataset.viewPanel === name);
     });
