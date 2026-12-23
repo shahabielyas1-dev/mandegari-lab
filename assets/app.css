@@ -63,7 +63,7 @@ h1,h2,h3,p{margin-top:0}
   border:1px solid var(--line);border-radius:38px;box-shadow:var(--glass-shadow);
   backdrop-filter:blur(28px) saturate(165%);-webkit-backdrop-filter:blur(28px) saturate(165%)
 }
-.login-logo{width:min(190px,58vw);margin:0 auto 1rem;display:grid;place-items:center}
+.login-logo{width:min(154px,48vw);margin:0 auto 1rem;display:grid;place-items:center}
 .login-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 24px rgba(52,112,190,.20))}
 .login-card h1{font-size:2rem;line-height:1.35;margin-bottom:.35rem;letter-spacing:-.02em}
 .stack{display:grid;gap:1rem;margin-top:1.35rem;text-align:center}
@@ -372,11 +372,11 @@ h1,h2,h3,p{margin-top:0}
   .task-action{padding-inline:.68rem}
   .bottom-nav{inset-inline:.55rem;border-radius:26px}
   .login-card{padding-inline:1.2rem;border-radius:34px}
-  .login-logo{width:min(176px,56vw)}
+  .login-logo{width:min(146px,46vw)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-.install-button{width:100%;min-height:54px;margin-top:1rem;display:flex;align-items:center;justify-content:center;gap:.6rem;border:1px solid rgba(255,255,255,.86);border-radius:999px;color:#0b63d6;background:rgba(255,255,255,.66);box-shadow:var(--soft-shadow);font-weight:700;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.install-button{width:100%;min-height:54px;margin:.85rem 0 .25rem;display:flex;align-items:center;justify-content:center;gap:.6rem;border:1px solid rgba(255,255,255,.86);border-radius:999px;color:#0b63d6;background:rgba(255,255,255,.66);box-shadow:var(--soft-shadow);font-weight:700;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
 .install-button svg{width:22px;height:22px}
 .install-dialog{width:min(460px,calc(100% - 1.5rem));max-width:none;margin:auto;padding:0;border:0;background:transparent;color:var(--text)}
 .install-dialog::backdrop{background:rgba(96,139,193,.28);backdrop-filter:blur(10px) saturate(130%)}
