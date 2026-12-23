@@ -4,7 +4,7 @@
   color-scheme:light;
   --bg:#eaf3ff;--glass:rgba(255,255,255,.58);--glass-strong:rgba(255,255,255,.76);--glass-soft:rgba(255,255,255,.42);
   --line:rgba(255,255,255,.78);--line-blue:rgba(112,166,235,.28);
-  --text:#10233f;--muted:#60748f;--muted-2:#8aa0ba;
+  --text:#10233f;--muted:#4f6782;--muted-2:#7189a4;
   --primary:#1d7cf2;--primary-2:#55b7ff;--primary-dark:#0b55cf;
   --success:#16a866;--warning:#e79a16;--danger:#e5484d;--info:#1597d6;
   --radius:26px;
@@ -56,7 +56,7 @@ h1,h2,h3,p{margin-top:0}
 .demo-banner{position:sticky;top:0;z-index:50;padding:.55rem 1rem;text-align:center;background:rgba(255,244,196,.82);color:#735400;font-size:.85rem;backdrop-filter:blur(16px)}
 
 /* ورود */
-.login-shell{min-height:100dvh;display:grid;place-items:center;padding:1.25rem}
+.login-shell{min-height:100dvh;display:grid;place-items:center;align-content:center;padding:1.25rem}
 .login-card{
   width:min(100%,430px);padding:2rem 1.65rem 1.7rem;text-align:center;
   background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.42));
@@ -116,7 +116,7 @@ h1,h2,h3,p{margin-top:0}
   text-align:center;box-shadow:var(--glass-shadow);
   backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%)
 }
-.stat-card strong{display:block;font-size:2.15rem;line-height:1.15}
+.stat-card strong{display:block;font-family:Tahoma,Vazirmatn,sans-serif;font-size:2.15rem;line-height:1.15}
 .stat-card span{color:var(--muted);font-size:.79rem;line-height:1.7}
 .stat-card.danger strong{color:var(--danger)}
 .stat-card.warning strong{color:var(--warning)}
