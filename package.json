@@ -1,0 +1,1 @@
+{"description":"برنامهٔ فرم‌های ماندگاری آزمایشگاه","name":"mandegari-lab","private":true,"scripts":{"serve":"python3 -m http.server 4173","test":"node tests/run.mjs"},"version":"1.0.0"}

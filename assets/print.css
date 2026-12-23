@@ -1,0 +1,143 @@
+@font-face {
+  font-family: "B Nazanin";
+  src: url('BNazanin.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "B Nazanin";
+  src: url('BNazaninBold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+@media print {
+  html, body {
+    width: 210mm;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  body > *:not(#printArea) { display: none !important; }
+  #printArea {
+    display: block !important;
+    width: 210mm;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .print-page {
+    width: 210mm;
+    height: 297mm;
+    padding: 0 6mm;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    background: #fff;
+  }
+  .print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .official-form {
+    width: 198mm;
+    height: 296.2mm;
+    margin: 0 auto;
+    border-collapse: collapse;
+    table-layout: fixed;
+    direction: rtl;
+    color: #000;
+    font-family: "B Nazanin", "B Nazanin2", Vazirmatn, Tahoma, Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .official-form td, .official-form th {
+    border: .55pt solid #000;
+    padding: 0 1mm;
+    vertical-align: middle;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .official-form tr > :first-child { border-right: 1.65pt solid #000; }
+  .official-form tr > :last-child { border-left: 1.65pt solid #000; }
+  .form-spacer { height: 2.25mm; }
+  .form-spacer td { border: 0 !important; }
+  .form-title-row { height: 18.75mm; }
+  .form-title-row td {
+    border-top: 1.65pt solid #000;
+    border-bottom: 1.65pt solid #000;
+  }
+  .form-logo { text-align: center; padding: 1mm 2mm !important; }
+  .form-logo img {
+    display: block;
+    width: 100%;
+    height: 15.5mm;
+    object-fit: contain;
+  }
+  .form-title {
+    text-align: center;
+    font-size: 15pt;
+    line-height: 1.35;
+    font-weight: 700;
+    white-space: normal !important;
+  }
+  .form-title span { display: block; }
+  .form-doc {
+    font-size: 9.5pt;
+    line-height: 1.45;
+    text-align: right;
+    padding-right: 1.2mm !important;
+    padding-left: 1.2mm !important;
+    overflow: hidden;
+  }
+  .form-doc strong, .form-doc span { display: block; }
+  .form-doc bdi { direction: ltr; unicode-bidi: isolate; font-size: 9pt; letter-spacing: -.2pt; }
+  .form-head { height: 8.85mm; }
+  .form-head th {
+    background: #8db4e2 !important;
+    border-bottom: .8pt solid #000;
+    text-align: center;
+    font-size: 11pt;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .form-head .latin { font-family: "Times New Roman", Times, serif; }
+  .form-head th:nth-child(6), .form-head th:nth-child(7), .form-head th:nth-child(8) {
+    font-size: 10pt;
+    padding-right: 0;
+    padding-left: 0;
+  }
+  .form-row { height: 7.18mm; }
+  .form-row td {
+    text-align: center;
+    font-size: 10.5pt;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .form-row td:first-child, .form-row td:nth-child(2) { text-align: center; }
+  .form-row td:nth-child(2) { font-size: 9.5pt; white-space: nowrap; }
+  .form-row td.date-cell {
+    font-size: 8.5pt;
+    line-height: 1.08;
+    white-space: nowrap;
+    direction: rtl;
+    unicode-bidi: plaintext;
+    font-variant-numeric: tabular-nums;
+  }
+  .form-footer { height: 11.3mm; }
+  .form-footer td {
+    border-top: 1.65pt solid #000;
+    border-bottom: 1.65pt solid #000;
+    vertical-align: middle;
+    text-align: right;
+    padding-right: 2mm !important;
+    font-size: 11pt;
+  }
+}

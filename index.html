@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2239">
+  <meta name="description" content="ثبت محصولات، محاسبهٔ سررسید تست‌های ماندگاری، چاپ فرم رسمی و اعلان روز آزمون">
+  <title>فرم‌های ماندگاری آزمایشگاه</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="assets/app.css">
+  <link rel="stylesheet" href="assets/print.css">
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner" hidden>حالت نمایشی محلی فعال است؛ داده‌ها فقط روی همین دستگاه ذخیره می‌شوند.</div>
+
+  <main id="loginView" class="login-shell">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="brand-mark" aria-hidden="true">
+        <img src="assets/alis-logo.png" alt="">
+      </div>
+      <p class="eyebrow">آزمایشگاه کنترل کیفیت</p>
+      <h1 id="loginTitle">فرم‌های ماندگاری</h1>
+      <p class="muted">برای دسترسی مشترک کارشناس‌ها، رمز آزمایشگاه را وارد کنید.</p>
+      <form id="loginForm" class="stack">
+        <label>
+          <span>رمز مشترک آزمایشگاه</span>
+          <input id="passwordInput" type="password" autocomplete="current-password" required autofocus>
+        </label>
+        <button class="primary" type="submit">ورود به برنامه</button>
+        <p id="loginError" class="error" role="alert"></p>
+      </form>
+      <p id="setupHint" class="setup-hint" hidden></p>
+    </section>
+  </main>
+
+  <div id="appView" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/alis-logo.png" alt="عالیس">
+        <div>
+          <strong>فرم‌های ماندگاری</strong>
+          <span>کنترل محصولات در دورهٔ ماندگاری</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="notificationButton" class="ghost" type="button">فعال‌کردن اعلان‌ها</button>
+        <button id="logoutButton" class="ghost" type="button">خروج</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">امروز در آزمایشگاه</p>
+          <h2 id="todayTitle">سررسیدهای تست</h2>
+          <p id="todaySummary" class="muted"></p>
+        </div>
+        <div class="stats" aria-label="خلاصهٔ وضعیت">
+          <div><strong id="statToday">۰</strong><span>سررسید امروز</span></div>
+          <div><strong id="statOverdue">۰</strong><span>انجام‌نشدهٔ گذشته</span></div>
+          <div><strong id="statUpcoming">۰</strong><span>سررسید پیش‌رو</span></div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">ثبت یک‌باره</p>
+              <h3 id="formTitle">محصول جدید</h3>
+            </div>
+            <button id="cancelEditButton" class="text-button" type="button" hidden>لغو ویرایش</button>
+          </div>
+          <form id="productForm" class="stack">
+            <input id="editingId" type="hidden">
+            <label>
+              <span>نام محصول</span>
+              <input id="productName" type="text" maxlength="120" required placeholder="مثلاً شیر کم‌چرب">
+            </label>
+            <label>
+              <span>سایز</span>
+              <select id="productSize" required>
+                <option value="">انتخاب سایز</option>
+                <option value="200">200</option>
+                <option value="1000">1000</option>
+              </select>
+            </label>
+            <div class="two-cols">
+              <label>
+                <span>شروع بازهٔ تولید</span>
+                <input id="productionStart" type="text" inputmode="numeric" dir="ltr" required placeholder="1405/10/01">
+              </label>
+              <label>
+                <span>پایان بازهٔ تولید</span>
+                <input id="productionEnd" type="text" inputmode="numeric" dir="ltr" required placeholder="1405/10/03">
+              </label>
+            </div>
+            <p class="hint">تاریخ‌ها را شمسی و به شکل سال/ماه/روز وارد کنید. هر پنج سررسید از پایان بازه محاسبه می‌شوند.</p>
+            <div id="duePreview" class="due-preview" aria-live="polite"></div>
+            <button id="saveProductButton" class="primary" type="submit">ثبت محصول و ساخت پنج سررسید</button>
+            <p id="formError" class="error" role="alert"></p>
+          </form>
+        </article>
+
+        <article class="card print-card">
+          <p class="eyebrow">فرم رسمی Alis-FO-QA50</p>
+          <h3>چاپ فرم‌ها</h3>
+          <p class="muted">برای هر بازه، محصولات ثبت‌شده در همان قالب رسمی و با ردیف‌های خالی تا تکمیل صفحه چاپ می‌شوند. نتیجهٔ آزمون و نام کارشناس دستی نوشته می‌شود.</p>
+          <div id="printButtons" class="print-buttons"></div>
+          <button id="printAllButton" class="secondary" type="button">چاپ هر پنج فرم</button>
+          <p class="hint">در پنجرهٔ چاپ، اندازهٔ کاغذ A4، جهت عمودی و مقیاس ۱۰۰٪ باشد؛ حاشیهٔ مرورگر روی «هیچ‌کدام» تنظیم شود.</p>
+        </article>
+      </section>
+
+      <section class="card list-card">
+        <div class="card-head wrap">
+          <div>
+            <p class="eyebrow">دادهٔ مشترک آزمایشگاه</p>
+            <h3>محصولات و تست‌ها</h3>
+          </div>
+          <div class="filters">
+            <input id="searchInput" type="search" placeholder="جست‌وجوی محصول یا سایز">
+            <select id="statusFilter" aria-label="پالایش وضعیت">
+              <option value="all">همهٔ تست‌ها</option>
+              <option value="today">سررسید امروز</option>
+              <option value="overdue">گذشته و انجام‌نشده</option>
+              <option value="upcoming">پیش‌رو</option>
+              <option value="done">انجام‌شده</option>
+            </select>
+            <button id="refreshButton" class="ghost dark" type="button">به‌روزرسانی</button>
+          </div>
+        </div>
+        <div id="productList" class="product-list"></div>
+        <p id="emptyState" class="empty" hidden>محصولی با این شرایط پیدا نشد.</p>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <section id="printArea" aria-hidden="true"></section>
+
+  <script src="config.js"></script>
+  <script src="assets/jalali.js"></script>
+  <script src="assets/print.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
