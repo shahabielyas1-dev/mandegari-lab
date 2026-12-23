@@ -307,6 +307,13 @@
     const raw = atob(base64);
     return Uint8Array.from([...raw].map(ch => ch.charCodeAt(0)));
   }
+  function withTimeout(promise, milliseconds, message) {
+    let timer;
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), milliseconds); })
+    ]).finally(() => clearTimeout(timer));
+  }
   async function enableNotifications(button) {
     if (demo) throw new Error('اعلان در حالت نمایشی فعال نمی‌شود.');
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
@@ -314,15 +321,15 @@
     }
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') throw new Error('اجازهٔ اعلان داده نشد.');
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await withTimeout(navigator.serviceWorker.ready, 10000, 'فعال‌سازی اعلان طول کشید؛ دوباره تلاش کنید.');
     const { publicKey } = await api('pushPublicKey');
     if (!publicKey) throw new Error('کلید اعلان روی سرور تنظیم نشده است.');
     let subscription = await registration.pushManager.getSubscription();
     if (!subscription) {
-      subscription = await registration.pushManager.subscribe({
+      subscription = await withTimeout(registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(publicKey)
-      });
+      }), 15000, 'فعال‌سازی اعلان طول کشید؛ دوباره تلاش کنید.');
     }
     await api('pushSubscribe', { subscription: subscription.toJSON() });
     button.classList.add('is-active');
@@ -553,10 +560,19 @@
   });
   $('printAllButton').addEventListener('click', () => printHtml(P.buildAllForms(products, J.INTERVALS)));
   $('notificationButton').addEventListener('click', async event => {
-    setBusy(event.currentTarget, true, 'در حال فعال‌سازی…');
-    try { await enableNotifications(event.currentTarget); }
+    const button = event.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true;
+    button.classList.add('is-busy');
+    button.setAttribute('aria-busy', 'true');
+    toast('در حال فعال‌سازی اعلان…');
+    try { await enableNotifications(button); }
     catch (error) { toast(error.message); }
-    finally { setBusy(event.currentTarget, false); }
+    finally {
+      button.disabled = false;
+      button.classList.remove('is-busy');
+      button.removeAttribute('aria-busy');
+    }
   });
 
   $('calendarMonth').innerHTML = MONTHS.map((name, index) => `<option value="${index + 1}">${name}</option>`).join('');
@@ -567,7 +583,7 @@
   updatePreview();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=11', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=12', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {});
   }
   if (token && (demo || configured)) {
     showApp();

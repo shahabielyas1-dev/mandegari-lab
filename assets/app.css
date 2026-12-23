@@ -88,7 +88,7 @@ h1,h2,h3,p{margin-top:0}
 .appbar-title strong{font-size:1.05rem}
 .appbar-title span{color:var(--muted);font-size:.76rem;white-space:nowrap}
 .appbar-actions{display:flex;gap:.45rem}
-.icon-button{
+.icon-button{overflow:hidden;
   position:relative;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.72);border-radius:16px;
   color:#52708f;background:rgba(255,255,255,.48);box-shadow:var(--soft-shadow);font-size:1.35rem;
   backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)
@@ -98,6 +98,10 @@ h1,h2,h3,p{margin-top:0}
 .icon-button.bordered{border-color:var(--line);background:var(--glass-strong)}
 .notification-dot{display:none;position:absolute;top:9px;inset-inline-start:9px;width:8px;height:8px;border-radius:50%;background:var(--success);border:2px solid #fff}
 .icon-button.is-active .notification-dot{display:block}
+.icon-button.is-busy{color:#0b63d6}
+.icon-button.is-busy svg{opacity:.22}
+.icon-button.is-busy::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:3px solid rgba(29,124,242,.22);border-top-color:#1d7cf2;animation:icon-spin .75s linear infinite}
+@keyframes icon-spin{to{transform:rotate(360deg)}}
 .shell{width:min(980px,100%);margin:0 auto;padding:1.45rem 1rem 7.2rem}
 .view{display:none;animation:view-in .2s ease}
 .view.is-active{display:block}
@@ -197,7 +201,7 @@ h1,h2,h3,p{margin-top:0}
 .due-chip{padding:.68rem .35rem;border:1px solid rgba(255,255,255,.82);border-radius:17px;background:rgba(255,255,255,.64);text-align:center;box-shadow:var(--soft-shadow)}
 .due-chip span,.due-chip b{display:block}
 .due-chip span{color:var(--muted);font-size:.77rem}
-.due-chip b{margin-top:.28rem;font-size:.85rem;direction:ltr}
+.due-chip{direction:rtl;text-align:center}.due-chip b{margin-top:.28rem;font-size:.85rem;direction:rtl;unicode-bidi:isolate}
 .submit-button{width:100%;min-height:58px;font-size:1.04rem}
 .form-card .submit-button{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:5}
 
