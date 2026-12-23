@@ -1,8 +1,8 @@
-const CACHE = 'mandegari-shell-v5';
+const CACHE = 'mandegari-shell-v6';
 const SHELL = [
   './', './index.html', './setup.html', './config.js', './manifest.webmanifest',
   './assets/app.css', './assets/print.css', './assets/app.js',
-  './assets/jalali.js', './assets/print.js', './assets/alis-logo.png', './assets/mandegari-logo.png',
+  './assets/jalali.js', './assets/print.js', './assets/alis-logo.png',
   './assets/BNazanin.ttf', './assets/BNazaninBold.ttf', './assets/Vazirmatn-Medium.ttf', './assets/Vazirmatn-SemiBold.ttf',
   './icon-192.png', './icon-512.png'
 ];

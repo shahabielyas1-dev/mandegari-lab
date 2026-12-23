@@ -29,8 +29,8 @@ h1,h2,h3,p{margin-top:0}
 /* ورود */
 .login-shell{min-height:100dvh;display:grid;place-items:center;padding:1.25rem}
 .login-card{width:min(100%,410px);padding:1.7rem;background:rgba(15,28,47,.92);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
-.login-logo{width:104px;margin-bottom:1.25rem}
-.login-logo img{display:block;width:100%;border-radius:24px}
+.login-logo{width:132px;padding:.65rem .8rem;margin-bottom:1.25rem;background:#fff;border-radius:15px}
+.login-logo img{display:block;width:100%}
 .login-card h1{font-size:1.8rem;margin-bottom:.35rem}
 .stack{display:grid;gap:1rem;margin-top:1.2rem}
 .setup-hint{margin:1rem 0 0;padding:.8rem;border-radius:13px;background:rgba(245,185,66,.12);color:#ffe19a;line-height:1.9}
@@ -43,8 +43,8 @@ h1,h2,h3,p{margin-top:0}
   background:rgba(8,17,31,.88);border-bottom:1px solid rgba(38,61,92,.75);backdrop-filter:blur(18px)
 }
 .appbar-brand{display:flex;align-items:center;gap:.7rem;min-width:0}
-.logo-chip{width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto}
-.logo-chip img{display:block;width:100%;height:100%;border-radius:12px}
+.logo-chip{width:64px;height:38px;display:grid;place-items:center;padding:.28rem .45rem;background:#fff;border-radius:11px;flex:0 0 auto}
+.logo-chip img{display:block;max-width:100%;max-height:100%}
 .appbar-title{display:flex;flex-direction:column;line-height:1.25}
 .appbar-title strong{font-size:1.02rem}
 .appbar-title span{color:var(--muted);font-size:.76rem;white-space:nowrap}
@@ -263,7 +263,7 @@ h1,h2,h3,p{margin-top:0}
 }
 @media(max-width:560px){
   .appbar{height:60px;padding-inline:.8rem}
-  .logo-chip{width:40px;height:40px}
+  .logo-chip{width:56px;height:34px}
   .appbar-title span{display:none}
   .shell{padding-inline:.8rem}
   .page-head{align-items:flex-start}
