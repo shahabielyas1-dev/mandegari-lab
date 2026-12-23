@@ -582,8 +582,44 @@
   $('appbarDate').textContent = faDate(J.todayTehran());
   updatePreview();
 
+  let deferredInstallPrompt = null;
+  const installButtons = [$('installButtonLogin'), $('installButtonApp')].filter(Boolean);
+  const isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  function refreshInstallButtons() {
+    installButtons.forEach(button => { button.hidden = isInstalled; });
+  }
+  async function installApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+      deferredInstallPrompt = null;
+      if (choice?.outcome === 'accepted') {
+        installButtons.forEach(button => { button.hidden = true; });
+        toast('برنامه روی موبایل نصب شد.');
+      }
+      return;
+    }
+    const dialog = $('installDialog');
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    refreshInstallButtons();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installButtons.forEach(button => { button.hidden = true; });
+    toast('برنامه روی موبایل نصب شد.');
+  });
+  installButtons.forEach(button => button.addEventListener('click', installApp));
+  $('installDialogClose').addEventListener('click', () => $('installDialog').close());
+  $('installDialogOk').addEventListener('click', () => $('installDialog').close());
+  refreshInstallButtons();
+
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=12', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=13', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {});
   }
   if (token && (demo || configured)) {
     showApp();

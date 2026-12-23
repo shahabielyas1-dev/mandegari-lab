@@ -375,3 +375,11 @@ h1,h2,h3,p{margin-top:0}
   .login-logo{width:min(176px,56vw)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.install-button{width:100%;min-height:54px;margin-top:1rem;display:flex;align-items:center;justify-content:center;gap:.6rem;border:1px solid rgba(255,255,255,.86);border-radius:999px;color:#0b63d6;background:rgba(255,255,255,.66);box-shadow:var(--soft-shadow);font-weight:700;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.install-button svg{width:22px;height:22px}
+.install-dialog{width:min(460px,calc(100% - 1.5rem));max-width:none;margin:auto;padding:0;border:0;background:transparent;color:var(--text)}
+.install-dialog::backdrop{background:rgba(96,139,193,.28);backdrop-filter:blur(10px) saturate(130%)}
+.install-sheet{padding:1.25rem;border:1px solid var(--line);border-radius:32px;background:linear-gradient(155deg,rgba(255,255,255,.92),rgba(232,244,255,.78));box-shadow:var(--glass-shadow);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%)}
+.install-sheet p{color:var(--muted);line-height:2}
+.install-sheet .primary{width:100%;margin-top:.5rem}
