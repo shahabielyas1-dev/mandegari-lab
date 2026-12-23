@@ -7,7 +7,14 @@
   const configured = Boolean(config.supabaseUrl && config.supabaseAnonKey);
   const $ = id => document.getElementById(id);
   const faNumber = value => Number(value).toLocaleString('fa-IR');
+  const faDate = date => date ? `${faNumber(date.jd)} ${MONTHS[date.jm - 1]} ${faNumber(date.jy)}` : '';
+  const faDateShort = date => date ? `${faNumber(date.jd)} ${MONTHS[date.jm - 1]}` : '';
   let products = [];
+  let activeFilter = 'all';
+  let calendarCursor = J.todayTehran();
+  let calendarStart = null;
+  let calendarEnd = null;
+  const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
   let token = sessionStorage.getItem('mandegari-token') || '';
 
   if (demo) $('demoBanner').hidden = false;
@@ -127,15 +134,34 @@
     $('statToday').textContent = faNumber(count('today'));
     $('statOverdue').textContent = faNumber(count('overdue'));
     $('statUpcoming').textContent = faNumber(count('upcoming'));
-    $('todayTitle').textContent = `سررسیدهای ${J.format(J.todayTehran())}`;
-    const today = tests.filter(item => item.state === 'today');
-    $('todaySummary').textContent = today.length
-      ? `امروز ${faNumber(today.length)} تست ماندگاری سررسید شده است.`
-      : 'امروز تست ماندگاری سررسیدشده‌ای وجود ندارد.';
+    $('appbarDate').textContent = faDate(J.todayTehran());
+    renderUrgent(tests);
+  }
+  function renderUrgent(tests = allTests()) {
+    const rank = { overdue: 0, today: 1, upcoming: 2, done: 3 };
+    const urgent = tests
+      .filter(item => item.state === 'overdue' || item.state === 'today')
+      .sort((a, b) => rank[a.state] - rank[b.state] || a.test.due_date.localeCompare(b.test.due_date));
+    const next = tests
+      .filter(item => item.state === 'upcoming')
+      .sort((a, b) => a.test.due_date.localeCompare(b.test.due_date))
+      .slice(0, urgent.length ? 2 : 5);
+    const visible = [...urgent, ...next];
+    $('urgentEmpty').hidden = visible.length > 0;
+    $('urgentList').innerHTML = visible.map(({ product, test, state }) => {
+      const stateText = { overdue: 'گذشته و انجام‌نشده', today: 'سررسید امروز', upcoming: 'سررسید پیش‌رو' }[state];
+      return `<article class="task-card ${state}">
+        <div class="task-copy">
+          <strong>${P.escapeHtml(product.name)} · ${P.escapeHtml(product.size)}</strong>
+          <span>${P.escapeHtml(test.interval_label)} · ${stateText} · ${faDate(J.parse(test.due_jalali))}</span>
+        </div>
+        <button class="task-action" type="button" data-action="toggle-test" data-id="${P.escapeHtml(test.id)}" data-status="done">انجام شد</button>
+      </article>`;
+    }).join('');
   }
   function productMatches(product) {
     const query = $('searchInput').value.trim().toLocaleLowerCase('fa');
-    const filter = $('statusFilter').value;
+    const filter = activeFilter;
     const textMatches = !query || `${product.name} ${product.size}`.toLocaleLowerCase('fa').includes(query);
     const statusMatches = filter === 'all' || (product.tests || []).some(test => testState(test) === filter);
     return textMatches && statusMatches;
@@ -144,37 +170,85 @@
     renderStats();
     const visible = products.filter(productMatches);
     $('emptyState').hidden = visible.length > 0;
-    $('productList').innerHTML = visible.map(product => `
+    $('productList').innerHTML = visible.map(product => {
+      const tests = product.tests || [];
+      const next = tests.find(test => test.status !== 'done');
+      const nextState = next ? testState(next) : 'done';
+      const nextText = next
+        ? `${next.interval_label} · ${faDateShort(J.parse(next.due_jalali))}`
+        : 'همه انجام شده';
+      return `
       <article class="product">
-        <div class="product-head">
-          <div>
-            <div class="product-title">${P.escapeHtml(product.name)} <span class="muted">| ${P.escapeHtml(product.size)}</span></div>
-            <div class="product-meta">بازهٔ تولید: ${P.escapeHtml(P.productionRange(product))}</div>
+        <div class="product-main">
+          <div class="product-copy">
+            <div class="product-title">${P.escapeHtml(product.name)}<span class="size-badge">${P.escapeHtml(product.size)}</span></div>
+            <div class="product-meta">تولید: ${faDate(J.parse(product.production_start_jalali))} تا ${faDate(J.parse(product.production_end_jalali))}</div>
+          </div>
+          <div class="next-test ${nextState}">
+            <span>تست بعدی</span>
+            <strong>${P.escapeHtml(nextText)}</strong>
+          </div>
+        </div>
+        <details>
+          <summary>مشاهدهٔ پنج تست</summary>
+          <div class="tests">
+            ${tests.map(test => {
+              const state = testState(test);
+              const stateText = { today: 'امروز', overdue: 'گذشته', upcoming: 'پیش‌رو', done: 'انجام‌شده' }[state];
+              return `<div class="test ${state}">
+                <div class="test-copy">
+                  <strong>${P.escapeHtml(test.interval_label)}</strong>
+                  <span>${faDate(J.parse(test.due_jalali))}</span>
+                </div>
+                <span class="state">${stateText}</span>
+                <button class="small-button" type="button" data-action="toggle-test" data-id="${P.escapeHtml(test.id)}" data-status="${test.status === 'done' ? 'pending' : 'done'}">
+                  ${test.status === 'done' ? 'برگرداندن' : 'انجام شد'}
+                </button>
+              </div>`;
+            }).join('')}
           </div>
           <div class="product-actions">
-            <button class="small-button" data-action="edit" data-id="${P.escapeHtml(product.id)}">ویرایش</button>
-            <button class="small-button danger" data-action="delete" data-id="${P.escapeHtml(product.id)}">حذف</button>
+            <button class="small-button" type="button" data-action="edit" data-id="${P.escapeHtml(product.id)}">ویرایش محصول</button>
+            <button class="small-button danger" type="button" data-action="delete" data-id="${P.escapeHtml(product.id)}">حذف محصول</button>
           </div>
-        </div>
-        <div class="tests">
-          ${(product.tests || []).map(test => {
-            const state = testState(test);
-            const stateText = { today: 'امروز', overdue: 'گذشته', upcoming: 'پیش‌رو', done: 'انجام‌شده' }[state];
-            return `<div class="test ${state}">
-              <strong>${P.escapeHtml(test.interval_label)} · ${stateText}</strong>
-              <span>${P.escapeHtml(test.due_jalali)}</span>
-              <button class="small-button" data-action="toggle-test" data-id="${P.escapeHtml(test.id)}" data-status="${test.status === 'done' ? 'pending' : 'done'}">
-                ${test.status === 'done' ? 'برگرداندن به انجام‌نشده' : 'ثبت انجام تست'}
-              </button>
-            </div>`;
-          }).join('')}
-        </div>
-      </article>`).join('');
+        </details>
+      </article>`;
+    }).join('');
   }
   async function loadProducts() {
     const data = await api('list');
     products = Array.isArray(data.products) ? data.products : [];
     renderProducts();
+  }
+  function showView(name) {
+    document.querySelectorAll('[data-view-panel]').forEach(panel => {
+      panel.classList.toggle('is-active', panel.dataset.viewPanel === name);
+    });
+    document.querySelectorAll('.bottom-nav [data-go-view]').forEach(button => {
+      button.classList.toggle('is-active', button.dataset.goView === name);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function selectedSize() {
+    return document.querySelector('input[name="productSize"]:checked')?.value || '';
+  }
+  function setSelectedSize(value) {
+    document.querySelectorAll('input[name="productSize"]').forEach(input => {
+      input.checked = input.value === String(value || '');
+    });
+  }
+  function updateDateRangeButton() {
+    const start = J.parse($('productionStart').value);
+    const end = J.parse($('productionEnd').value);
+    if (start && end) {
+      $('dateRangeTitle').textContent = J.compare(start, end) === 0
+        ? faDate(start)
+        : `${faDateShort(start)} تا ${faDate(end)}`;
+      $('dateRangeSubtitle').textContent = 'برای تغییر بازه، دوباره انتخاب کنید';
+    } else {
+      $('dateRangeTitle').textContent = 'انتخاب از تقویم';
+      $('dateRangeSubtitle').textContent = 'روز شروع و پایان تولید را انتخاب کنید';
+    }
   }
   function showApp() {
     $('loginView').hidden = true;
@@ -189,15 +263,18 @@
   }
   function updatePreview() {
     const end = J.parse($('productionEnd').value);
-    $('duePreview').innerHTML = end
-      ? J.dueDates(end).map(test => `<div class="due-row"><span>${test.interval_label}</span><b>${test.due_jalali}</b></div>`).join('')
+    $('duePreview').hidden = !end;
+    $('duePreviewList').innerHTML = end
+      ? J.dueDates(end).map(test => `<div class="due-chip"><span>${test.interval_label}</span><b>${faDateShort(J.parse(test.due_jalali))}</b></div>`).join('')
       : '';
+    updateDateRangeButton();
   }
   function resetForm() {
     $('productForm').reset();
     $('editingId').value = '';
     $('formTitle').textContent = 'محصول جدید';
-    $('saveProductButton').textContent = 'ثبت محصول و ساخت پنج سررسید';
+    $('saveProductButton').textContent = 'ثبت محصول';
+    setSelectedSize('');
     $('cancelEditButton').hidden = true;
     $('formError').textContent = '';
     updatePreview();
@@ -207,15 +284,15 @@
     if (!product) return;
     $('editingId').value = product.id;
     $('productName').value = product.name;
-    $('productSize').value = product.size;
+    setSelectedSize(product.size);
     $('productionStart').value = product.production_start_jalali;
     $('productionEnd').value = product.production_end_jalali;
     $('formTitle').textContent = 'ویرایش محصول';
-    $('saveProductButton').textContent = 'ذخیرهٔ تغییرات و محاسبهٔ دوبارهٔ سررسیدها';
+    $('saveProductButton').textContent = 'ذخیرهٔ تغییرات';
     $('cancelEditButton').hidden = false;
     updatePreview();
-    $('productName').focus();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showView('add');
+    setTimeout(() => $('productName').focus(), 60);
   }
   function printHtml(html) {
     $('printArea').innerHTML = html;
@@ -245,11 +322,78 @@
       });
     }
     await api('pushSubscribe', { subscription: subscription.toJSON() });
-    button.textContent = 'اعلان‌ها فعال است';
+    button.classList.add('is-active');
+    button.setAttribute('aria-label', 'اعلان‌ها فعال است');
+    button.title = 'اعلان ساعت ۹ صبح فعال است';
     toast('اعلان سررسید ساعت ۹ صبح برای این دستگاه فعال شد.');
   }
 
-  $('loginForm').addEventListener('submit', async event => {
+  function calendarDateLabel(date) {
+    return date ? faDate(date) : 'انتخاب نشده';
+  }
+  function renderCalendar() {
+    const { jy, jm } = calendarCursor;
+    $('calendarMonth').value = String(jm);
+    $('calendarYear').value = String(jy);
+    $('calendarStartLabel').textContent = calendarDateLabel(calendarStart);
+    $('calendarEndLabel').textContent = calendarDateLabel(calendarEnd);
+    $('calendarConfirm').disabled = !(calendarStart && calendarEnd);
+    $('calendarHint').textContent = !calendarStart
+      ? 'روز شروع تولید را انتخاب کنید.'
+      : !calendarEnd
+        ? 'حالا روز پایان تولید را انتخاب کنید.'
+        : 'بازه انتخاب شد؛ تأیید کنید.';
+    const first = { jy, jm, jd: 1 };
+    const gregorian = new Date(`${J.toGregorian(first)}T12:00:00Z`);
+    const offset = (gregorian.getUTCDay() + 1) % 7; // شنبه آغاز هفته است
+    const cells = [];
+    for (let i = 0; i < offset; i += 1) cells.push('<span class="calendar-blank"></span>');
+    for (let jd = 1; jd <= J.monthLength(jy, jm); jd += 1) {
+      const date = { jy, jm, jd };
+      const classes = ['calendar-day'];
+      if (J.compare(date, J.todayTehran()) === 0) classes.push('is-today');
+      if (calendarStart && J.compare(date, calendarStart) === 0) classes.push('is-start');
+      if (calendarEnd && J.compare(date, calendarEnd) === 0) classes.push('is-end');
+      if (calendarStart && calendarEnd && J.compare(date, calendarStart) > 0 && J.compare(date, calendarEnd) < 0) classes.push('in-range');
+      const day = new Date(`${J.toGregorian(date)}T12:00:00Z`).getUTCDay();
+      if (day === 5) classes.push('is-friday');
+      cells.push(`<button type="button" role="gridcell" class="${classes.join(' ')}" data-calendar-date="${J.format(date)}" aria-label="${faDate(date)}">${faNumber(jd)}</button>`);
+    }
+    $('calendarGrid').innerHTML = cells.join('');
+  }
+  function openCalendar() {
+    calendarStart = J.parse($('productionStart').value);
+    calendarEnd = J.parse($('productionEnd').value);
+    calendarCursor = calendarEnd || calendarStart || J.todayTehran();
+    renderCalendar();
+    const dialog = $('calendarDialog');
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+  function closeCalendar() {
+    const dialog = $('calendarDialog');
+    if (dialog.open && typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  }
+  function chooseCalendarDate(date) {
+    if (!calendarStart || (calendarStart && calendarEnd)) {
+      calendarStart = date;
+      calendarEnd = null;
+    } else if (J.compare(date, calendarStart) < 0) {
+      calendarEnd = calendarStart;
+      calendarStart = date;
+    } else {
+      calendarEnd = date;
+    }
+    renderCalendar();
+  }
+  function moveCalendarMonth(delta) {
+    const total = calendarCursor.jy * 12 + calendarCursor.jm - 1 + delta;
+    calendarCursor = { jy: Math.floor(total / 12), jm: total % 12 + 1, jd: 1 };
+    renderCalendar();
+  }
+
+  $('loginForm').addEventListener('submit' , async event => {
     event.preventDefault();
     const button = event.submitter;
     $('loginError').textContent = '';
@@ -266,15 +410,84 @@
     } finally { setBusy(button, false); }
   });
   $('logoutButton').addEventListener('click', () => logout());
-  $('productionEnd').addEventListener('input', updatePreview);
-  $('cancelEditButton').addEventListener('click', resetForm);
+  $('cancelEditButton').addEventListener('click', () => { resetForm(); showView('products'); });
+  document.querySelectorAll('[data-go-view]').forEach(button => {
+    button.addEventListener('click', () => showView(button.dataset.goView));
+  });
+  document.querySelectorAll('[data-filter-jump]').forEach(button => {
+    button.addEventListener('click', () => {
+      activeFilter = button.dataset.filterJump;
+      document.querySelectorAll('[data-filter]').forEach(chip => chip.classList.toggle('is-active', chip.dataset.filter === activeFilter));
+      renderProducts();
+      showView('products');
+    });
+  });
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(chip => chip.classList.toggle('is-active', chip === button));
+      renderProducts();
+    });
+  });
+  $('dateRangeButton').addEventListener('click', openCalendar);
+  $('calendarClose').addEventListener('click', closeCalendar);
+  $('calendarDialog').addEventListener('click', event => {
+    if (event.target === $('calendarDialog')) closeCalendar();
+  });
+  $('calendarGrid').addEventListener('click', event => {
+    const button = event.target.closest('[data-calendar-date]');
+    if (button) chooseCalendarDate(J.parse(button.dataset.calendarDate));
+  });
+  $('calendarPrev').addEventListener('click', () => moveCalendarMonth(-1));
+  $('calendarNext').addEventListener('click', () => moveCalendarMonth(1));
+  $('calendarMonth').addEventListener('change', event => {
+    calendarCursor = { ...calendarCursor, jm: Number(event.target.value), jd: 1 };
+    renderCalendar();
+  });
+  $('calendarYear').addEventListener('change', event => {
+    calendarCursor = { ...calendarCursor, jy: Number(event.target.value), jd: 1 };
+    renderCalendar();
+  });
+  $('calendarClear').addEventListener('click', () => {
+    calendarStart = null;
+    calendarEnd = null;
+    renderCalendar();
+  });
+  document.querySelectorAll('[data-quick-range]').forEach(button => {
+    button.addEventListener('click', () => {
+      const today = J.todayTehran();
+      const days = { today: 0, '3days': 2, '7days': 6 }[button.dataset.quickRange] || 0;
+      calendarStart = J.addDays(today, -days);
+      calendarEnd = today;
+      calendarCursor = today;
+      renderCalendar();
+    });
+  });
+  $('calendarConfirm').addEventListener('click', () => {
+    if (!calendarStart || !calendarEnd) return;
+    $('productionStart').value = J.format(calendarStart);
+    $('productionEnd').value = J.format(calendarEnd);
+    $('formError').textContent = '';
+    updatePreview();
+    closeCalendar();
+  });
   $('productForm').addEventListener('submit', async event => {
     event.preventDefault();
     const start = J.parse($('productionStart').value);
     const end = J.parse($('productionEnd').value);
     $('formError').textContent = '';
+    if (!$('productName').value.trim()) {
+      $('formError').textContent = 'نام محصول را وارد کنید.';
+      $('productName').focus();
+      return;
+    }
+    if (!selectedSize()) {
+      $('formError').textContent = 'سایز محصول را انتخاب کنید.';
+      return;
+    }
     if (!start || !end) {
-      $('formError').textContent = 'تاریخ شروع یا پایان بازه معتبر نیست.';
+      $('formError').textContent = 'بازهٔ تولید را از تقویم انتخاب کنید.';
+      openCalendar();
       return;
     }
     if (J.compare(start, end) > 0) {
@@ -287,26 +500,27 @@
       await api('saveProduct', { product: {
         id: $('editingId').value || null,
         name: $('productName').value.trim(),
-        size: $('productSize').value.trim(),
+        size: selectedSize(),
         production_start_jalali: J.format(start),
         production_end_jalali: J.format(end)
       }});
+      const wasEditing = Boolean($('editingId').value);
       resetForm();
       await loadProducts();
-      toast('محصول و هر پنج سررسید ماندگاری ثبت شد.');
+      showView('products');
+      toast(wasEditing ? 'تغییرات محصول ذخیره شد.' : 'محصول و هر پنج سررسید ماندگاری ثبت شد.');
     } catch (error) {
       $('formError').textContent = error.message;
     } finally { setBusy(button, false); }
   });
   $('searchInput').addEventListener('input', renderProducts);
-  $('statusFilter').addEventListener('change', renderProducts);
   $('refreshButton').addEventListener('click', async event => {
     setBusy(event.currentTarget, true, 'در حال به‌روزرسانی…');
     try { await loadProducts(); toast('فهرست به‌روز شد.'); }
     catch (error) { toast(error.message); }
     finally { setBusy(event.currentTarget, false); }
   });
-  $('productList').addEventListener('click', async event => {
+  document.addEventListener('click', async event => {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
     try {
@@ -327,7 +541,7 @@
     } catch (error) { toast(error.message); }
   });
   $('printButtons').innerHTML = J.INTERVALS.map(interval =>
-    `<button type="button" data-print="${interval.key}">فرم ${interval.label}</button>`).join('');
+    `<button type="button" data-print="${interval.key}"><span>فرم ${interval.label}</span><small>چاپ فرم رسمی این بازه</small></button>`).join('');
   $('printButtons').addEventListener('click', event => {
     const button = event.target.closest('button[data-print]');
     if (!button) return;
@@ -341,6 +555,13 @@
     catch (error) { toast(error.message); }
     finally { setBusy(event.currentTarget, false); }
   });
+
+  $('calendarMonth').innerHTML = MONTHS.map((name, index) => `<option value="${index + 1}">${name}</option>`).join('');
+  const currentYear = J.todayTehran().jy;
+  $('calendarYear').innerHTML = Array.from({ length: 11 }, (_, index) => currentYear - 5 + index)
+    .map(year => `<option value="${year}">${faNumber(year)}</option>`).join('');
+  $('appbarDate').textContent = faDate(J.todayTehran());
+  updatePreview();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

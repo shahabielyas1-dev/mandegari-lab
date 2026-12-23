@@ -1,6 +1,6 @@
-const CACHE = 'mandegari-shell-v2';
+const CACHE = 'mandegari-shell-v3';
 const SHELL = [
-  './', './index.html', './config.js', './manifest.webmanifest',
+  './', './index.html', './setup.html', './config.js', './manifest.webmanifest',
   './assets/app.css', './assets/print.css', './assets/app.js',
   './assets/jalali.js', './assets/print.js', './assets/alis-logo.png',
   './assets/BNazanin.ttf', './assets/BNazaninBold.ttf', './assets/Vazirmatn-Medium.ttf', './assets/Vazirmatn-SemiBold.ttf',
