@@ -1,10 +1,10 @@
-const CACHE = 'mandegari-shell-v10';
+const CACHE = 'mandegari-shell-v11';
 const SHELL = [
   './', './index.html', './setup.html', './config.js', './manifest.webmanifest',
-  './assets/app.css', './assets/print.css', './assets/app.js',
-  './assets/jalali.js', './assets/print.js', './assets/alis-logo.png', './assets/mandegari-logo.png',
+  './assets/app.css?v=11', './assets/print.css?v=11', './assets/app.js?v=11',
+  './assets/jalali.js?v=11', './assets/print.js?v=11', './assets/alis-logo.png', './assets/mandegari-logo.png?v=11',
   './assets/BNazanin.ttf', './assets/BNazaninBold.ttf', './assets/Vazirmatn-Medium.ttf', './assets/Vazirmatn-SemiBold.ttf',
-  './icon-192.png', './icon-512.png'
+  './icon-192.png?v=11', './icon-512.png?v=11'
 ];
 
 self.addEventListener('install', event => {
@@ -25,7 +25,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const fresh = await fetch(request);
+      const fresh = await fetch(request, { cache: 'reload' });
       if (fresh.ok) cache.put(request, fresh.clone());
       return fresh;
     } catch {

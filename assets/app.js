@@ -567,7 +567,7 @@
   updatePreview();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=11', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {});
   }
   if (token && (demo || configured)) {
     showApp();
