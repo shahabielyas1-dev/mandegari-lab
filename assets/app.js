@@ -619,7 +619,7 @@
   refreshInstallButtons();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=14', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=15', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {});
   }
   if (token && (demo || configured)) {
     showApp();

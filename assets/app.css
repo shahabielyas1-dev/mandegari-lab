@@ -383,3 +383,19 @@ h1,h2,h3,p{margin-top:0}
 .install-sheet{padding:1.25rem;border:1px solid var(--line);border-radius:32px;background:linear-gradient(155deg,rgba(255,255,255,.92),rgba(232,244,255,.78));box-shadow:var(--glass-shadow);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%)}
 .install-sheet p{color:var(--muted);line-height:2}
 .install-sheet .primary{width:100%;margin-top:.5rem}
+
+/* بهینه‌سازی اسکرول موبایل: بلور زنده فقط روی نوارهای ثابت و پنجره‌ها می‌ماند. */
+:root{
+  --glass-shadow:0 16px 38px rgba(75,130,200,.16),0 3px 12px rgba(75,130,200,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(126,178,242,.16);
+  --soft-shadow:0 9px 24px rgba(84,140,210,.13),inset 0 1px 0 rgba(255,255,255,.92);
+}
+body{background-attachment:scroll}
+body::before,body::after{box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -18px 35px rgba(91,158,238,.14);transform:translateZ(0)}
+.secondary,.stat-card,.task-card,.empty-card,.form-card,.search-box,.product,.print-grid button,.install-button{
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.62));
+}
+.appbar,.bottom-nav{backdrop-filter:blur(14px) saturate(145%);-webkit-backdrop-filter:blur(14px) saturate(145%)}
+.icon-button{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.72)}
+.login-card,.calendar-sheet,.install-sheet{backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.task-card,.product,.stat-card{content-visibility:auto;contain-intrinsic-size:auto 96px}

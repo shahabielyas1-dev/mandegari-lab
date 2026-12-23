@@ -1,10 +1,10 @@
-const CACHE = 'mandegari-shell-v14';
+const CACHE = 'mandegari-shell-v15';
 const SHELL = [
   './', './index.html', './setup.html', './config.js', './manifest.webmanifest',
-  './assets/app.css?v=14', './assets/print.css?v=14', './assets/app.js?v=14',
-  './assets/jalali.js?v=14', './assets/print.js?v=14', './assets/alis-logo.png', './assets/mandegari-logo.png?v=14',
+  './assets/app.css?v=15', './assets/print.css?v=15', './assets/app.js?v=15',
+  './assets/jalali.js?v=15', './assets/print.js?v=15', './assets/alis-logo.png', './assets/mandegari-logo.png?v=15',
   './assets/BNazanin.ttf', './assets/BNazaninBold.ttf', './assets/Vazirmatn-Medium.ttf', './assets/Vazirmatn-SemiBold.ttf',
-  './icon-192.png?v=14', './icon-512.png?v=14', './icon-maskable-192.png?v=14', './icon-maskable-512.png?v=14'
+  './icon-192.png?v=15', './icon-512.png?v=15', './icon-maskable-192.png?v=15', './icon-maskable-512.png?v=15'
 ];
 
 self.addEventListener('install', event => {
