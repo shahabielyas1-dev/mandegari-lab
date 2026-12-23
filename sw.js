@@ -1,4 +1,4 @@
-const CACHE = 'mandegari-shell-v7';
+const CACHE = 'mandegari-shell-v8';
 const SHELL = [
   './', './index.html', './setup.html', './config.js', './manifest.webmanifest',
   './assets/app.css', './assets/print.css', './assets/app.js',
