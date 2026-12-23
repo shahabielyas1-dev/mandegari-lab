@@ -41,10 +41,12 @@ const many = Array.from({ length: 36 }, (_, i) => ({ ...product, name: `محصو
 assert.equal((P.buildFormPages(many, J.INTERVALS[0]).match(/class="print-page"/g) || []).length, 2);
 
 const schema = readFileSync(new URL('../server/sql/schema.sql', import.meta.url), 'utf8');
-assert.equal((schema.match(/enable row level security/g) || []).length, 5);
+assert.equal((schema.match(/enable row level security/g) || []).length, 6);
 assert.match(schema, /revoke all on table public\.mandegari_products from anon, authenticated/);
 const api = readFileSync(new URL('../server/edge-functions/mandegari-api/index.ts', import.meta.url), 'utf8');
 assert.match(api, /verifyPassword/);
+assert.match(api, /setupPassword/);
+assert.match(schema, /mandegari_settings/);
 assert.match(api, /x-mandegari-token/);
 assert.match(api, /dueRows\(product\.id, end\)/);
 assert.match(api, /\['200', '1000'\]\.includes\(size\)/);

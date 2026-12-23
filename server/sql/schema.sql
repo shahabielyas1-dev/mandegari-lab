@@ -62,14 +62,23 @@ create table if not exists public.mandegari_login_attempts (
 create index if not exists mandegari_login_attempts_idx
   on public.mandegari_login_attempts (ip_hash, attempted_at desc);
 
+create table if not exists public.mandegari_settings (
+  key text primary key,
+  value text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 alter table public.mandegari_products enable row level security;
 alter table public.mandegari_tests enable row level security;
 alter table public.mandegari_push_subscriptions enable row level security;
 alter table public.mandegari_push_deliveries enable row level security;
 alter table public.mandegari_login_attempts enable row level security;
+alter table public.mandegari_settings enable row level security;
 
 revoke all on table public.mandegari_products from anon, authenticated;
 revoke all on table public.mandegari_tests from anon, authenticated;
 revoke all on table public.mandegari_push_subscriptions from anon, authenticated;
 revoke all on table public.mandegari_push_deliveries from anon, authenticated;
 revoke all on table public.mandegari_login_attempts from anon, authenticated;
+revoke all on table public.mandegari_settings from anon, authenticated;

@@ -4,7 +4,7 @@
 // MANDEGARI_PASSWORD_HASH, MANDEGARI_TOKEN_SECRET
 // MANDEGARI_ALLOWED_ORIGINS (جدا با ویرگول)
 // MANDEGARI_VAPID_PUBLIC_KEY, MANDEGARI_VAPID_PRIVATE_KEY, MANDEGARI_VAPID_SUBJECT
-// MANDEGARI_CRON_SECRET
+// MANDEGARI_CRON_SECRET, MANDEGARI_SETUP_TOKEN (فقط برای تعیین اولیهٔ رمز)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -81,8 +81,24 @@ async function verifyToken(token: string) {
     return data.scope === 'mandegari-lab' && Number(data.exp) > Math.floor(Date.now() / 1000);
   } catch { return false; }
 }
-async function verifyPassword(password: string) {
-  const encoded = env('MANDEGARI_PASSWORD_HASH');
+async function storedPasswordHash(admin: any) {
+  const fromEnv = env('MANDEGARI_PASSWORD_HASH');
+  if (fromEnv) return fromEnv;
+  const { data, error } = await admin.from('mandegari_settings')
+    .select('value').eq('key', 'password_hash').maybeSingle();
+  if (error) throw error;
+  return data?.value || '';
+}
+async function hashPassword(password: string) {
+  const iterations = 210000;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256
+  );
+  return `pbkdf2$${iterations}$${bytesToBase64Url(salt)}$${bytesToBase64Url(new Uint8Array(bits))}`;
+}
+async function verifyPassword(password: string, encoded: string) {
   const parts = encoded.split('$');
   if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
   const iterations = Number(parts[1]);
@@ -296,6 +312,22 @@ Deno.serve(async req => {
 
     if (action === 'sendDue') return await sendDue(req, admin);
 
+    if (action === 'setupPassword') {
+      const setupToken = env('MANDEGARI_SETUP_TOKEN');
+      if (setupToken.length < 32 || !safeEqual(String(body.setupToken || ''), setupToken)) {
+        return fail(req, 403, 'لینک تعیین رمز معتبر نیست.');
+      }
+      if (typeof body.password !== 'string' || body.password.length < 4 || body.password.length > 256) {
+        return fail(req, 400, 'رمز مشترک باید دست‌کم چهار نویسه باشد.');
+      }
+      if (await storedPasswordHash(admin)) return fail(req, 409, 'رمز مشترک قبلاً تعیین شده است.');
+      const { error } = await admin.from('mandegari_settings').insert({
+        key: 'password_hash', value: await hashPassword(body.password)
+      });
+      if (error) throw error;
+      return json(req, 200, { ok: true });
+    }
+
     if (action === 'login') {
       const hash = await ipHash(req);
       const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
@@ -304,7 +336,7 @@ Deno.serve(async req => {
         .eq('ip_hash', hash).eq('succeeded', false).gte('attempted_at', since);
       if ((count || 0) >= 10) return fail(req, 429, 'تلاش ناموفق زیاد بوده است؛ پانزده دقیقه بعد دوباره تلاش کنید.');
       const ok = typeof body.password === 'string' && body.password.length <= 256
-        && await verifyPassword(body.password);
+        && await verifyPassword(body.password, await storedPasswordHash(admin));
       await admin.from('mandegari_login_attempts').insert({ ip_hash: hash, succeeded: ok });
       if (!ok) return fail(req, 401, 'رمز مشترک آزمایشگاه درست نیست.');
       return json(req, 200, { token: await makeToken() });
