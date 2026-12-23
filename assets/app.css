@@ -134,6 +134,7 @@ h1,h2,h3,p{margin-top:0}
 .due-chip span{color:var(--muted);font-size:.76rem}
 .due-chip b{margin-top:.25rem;font-size:.84rem;direction:ltr}
 .submit-button{width:100%;min-height:54px;font-size:1.02rem}
+.form-card .submit-button{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));z-index:5}
 
 /* محصولات */
 .search-box{
@@ -142,10 +143,10 @@ h1,h2,h3,p{margin-top:0}
 }
 .search-box svg{width:21px;height:21px;flex:0 0 auto}
 .search-box input{width:100%;border:0;outline:0;background:transparent;color:var(--text)}
-.filter-chips{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.75rem;scrollbar-width:none}
+.filter-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;padding-bottom:.75rem}
 .filter-chips::-webkit-scrollbar{display:none}
 .filter-chips button{
-  min-height:40px;padding:.5rem .9rem;border:1px solid var(--line);border-radius:999px;
+  min-height:40px;padding:.5rem .25rem;border:1px solid var(--line);border-radius:999px;
   color:var(--muted);background:var(--surface);font-weight:700;white-space:nowrap
 }
 .filter-chips button.is-active{border-color:var(--primary);background:var(--primary);color:#fff}
@@ -246,9 +247,10 @@ h1,h2,h3,p{margin-top:0}
 .toast{
   position:fixed;z-index:70;right:50%;bottom:6.2rem;transform:translate(50%,180%);
   width:max-content;max-width:min(92vw,560px);padding:.85rem 1.1rem;border-radius:14px;color:#fff;
-  background:#14532d;box-shadow:var(--shadow);transition:transform .25s ease;text-align:center;line-height:1.8
+  background:#14532d;box-shadow:var(--shadow);transition:transform .25s ease,opacity .2s ease,visibility .2s;text-align:center;line-height:1.8;
+  opacity:0;visibility:hidden;pointer-events:none
 }
-.toast.show{transform:translate(50%,0)}
+.toast.show{transform:translate(50%,0);opacity:1;visibility:visible}
 #printArea{display:none}
 
 @media(min-width:760px){

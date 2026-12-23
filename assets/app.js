@@ -7,7 +7,8 @@
   const configured = Boolean(config.supabaseUrl && config.supabaseAnonKey);
   const $ = id => document.getElementById(id);
   const faNumber = value => Number(value).toLocaleString('fa-IR');
-  const faDate = date => date ? `${faNumber(date.jd)} ${MONTHS[date.jm - 1]} ${faNumber(date.jy)}` : '';
+  const faYear = value => String(value).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const faDate = date => date ? `${faNumber(date.jd)} ${MONTHS[date.jm - 1]} ${faYear(date.jy)}` : '';
   const faDateShort = date => date ? `${faNumber(date.jd)} ${MONTHS[date.jm - 1]}` : '';
   let products = [];
   let activeFilter = 'all';
@@ -559,7 +560,7 @@
   $('calendarMonth').innerHTML = MONTHS.map((name, index) => `<option value="${index + 1}">${name}</option>`).join('');
   const currentYear = J.todayTehran().jy;
   $('calendarYear').innerHTML = Array.from({ length: 11 }, (_, index) => currentYear - 5 + index)
-    .map(year => `<option value="${year}">${faNumber(year)}</option>`).join('');
+    .map(year => `<option value="${year}">${faYear(year)}</option>`).join('');
   $('appbarDate').textContent = faDate(J.todayTehran());
   updatePreview();
 
