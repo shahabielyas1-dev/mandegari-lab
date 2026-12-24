@@ -23,6 +23,15 @@ create table if not exists public.mandegari_tests (
   due_date date not null,
   status text not null default 'pending' check (status in ('pending', 'done')),
   completed_at timestamptz,
+  -- نتیجهٔ آزمون (هنگام «انجام شد» ثبت می‌شود؛ همه اختیاری و nullable)
+  ph numeric(4,2) check (ph is null or (ph >= 0 and ph <= 14)),
+  acidity numeric(6,3) check (acidity is null or (acidity >= 0 and acidity <= 5)),
+  taste_ok boolean,
+  texture_ok boolean,
+  tester_name text check (tester_name is null or char_length(trim(tester_name)) between 1 and 80),
+  notes text check (notes is null or char_length(notes) <= 500),
+  -- زمان انتقال برگهٔ چاپ‌شده به بایگانی؛ ردیف حذف نمی‌شود
+  archived_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (product_id, interval_key)
@@ -82,3 +91,19 @@ revoke all on table public.mandegari_push_subscriptions from anon, authenticated
 revoke all on table public.mandegari_push_deliveries from anon, authenticated;
 revoke all on table public.mandegari_login_attempts from anon, authenticated;
 revoke all on table public.mandegari_settings from anon, authenticated;
+
+-- ستون‌های نتیجه و بایگانی برای پایگاه‌های موجود (idempotent)
+alter table public.mandegari_tests
+  add column if not exists ph numeric(4,2)
+    check (ph is null or (ph >= 0 and ph <= 14)),
+  add column if not exists acidity numeric(6,3)
+    check (acidity is null or (acidity >= 0 and acidity <= 5)),
+  add column if not exists taste_ok boolean,
+  add column if not exists texture_ok boolean,
+  add column if not exists tester_name text
+    check (tester_name is null or char_length(trim(tester_name)) between 1 and 80),
+  add column if not exists notes text
+    check (notes is null or char_length(notes) <= 500),
+  add column if not exists archived_at timestamptz;
+create index if not exists mandegari_tests_archived_idx
+  on public.mandegari_tests (interval_key, archived_at);

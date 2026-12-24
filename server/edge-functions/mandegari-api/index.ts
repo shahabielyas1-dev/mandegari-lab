@@ -393,13 +393,62 @@ Deno.serve(async req => {
 
     if (action === 'setTestStatus') {
       if (!['pending', 'done'].includes(body.status)) return fail(req, 400, 'وضعیت تست معتبر نیست.');
-      const { error } = await admin.from('mandegari_tests').update({
+      /* Result fields are optional so the previous app version (which
+         sends only testId/status) keeps working against this server.
+         Un-doing (pending) clears completed_at and archived_at but
+         KEEPS the recorded results, so re-doing pre-fills the dialog
+         instead of losing the measurements. */
+      const values: Record<string, unknown> = {
         status: body.status,
         completed_at: body.status === 'done' ? new Date().toISOString() : null,
         updated_at: new Date().toISOString()
-      }).eq('id', body.testId);
+      };
+      if (body.status === 'pending') values.archived_at = null;
+      if (body.status === 'done' && body.result && typeof body.result === 'object') {
+        const result = body.result;
+        const numberInRange = (value: unknown, min: number, max: number) =>
+          value === null || value === undefined || value === ''
+            ? null
+            : (typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
+              ? value : undefined);
+        const ph = numberInRange(result.ph, 0, 14);
+        if (ph === undefined) return fail(req, 400, 'مقدار pH باید عددی بین ۰ تا ۱۴ باشد.');
+        const acidity = numberInRange(result.acidity, 0, 5);
+        if (acidity === undefined) return fail(req, 400, 'مقدار اسیدیته باید عددی بین ۰ تا ۵ باشد.');
+        const testerName = String(result.tester_name || '').trim();
+        if (!testerName || testerName.length > 80) {
+          return fail(req, 400, 'نام آزمونگر را وارد کنید (حداکثر ۸۰ نویسه).');
+        }
+        const notes = String(result.notes || '').trim();
+        if (notes.length > 500) return fail(req, 400, 'توضیحات حداکثر ۵۰۰ نویسه باشد.');
+        values.ph = ph;
+        values.acidity = acidity;
+        values.taste_ok = result.taste_ok === true;
+        values.texture_ok = result.texture_ok === true;
+        values.tester_name = testerName;
+        values.notes = notes || null;
+      }
+      const { error } = await admin.from('mandegari_tests').update(values).eq('id', body.testId);
       if (error) throw error;
       return json(req, 200, { ok: true });
+    }
+
+    if (action === 'archiveTests') {
+      /* Move a printed sheet to the archive: only done, not-yet-archived
+         tests are marked, all with the same archived_at so the app can
+         group them back into one sheet for reprinting. Nothing is
+         deleted; archived rows stay in list responses. */
+      const ids = Array.isArray(body.testIds) ? body.testIds : [];
+      if (!ids.length || ids.length > 500
+        || ids.some((id: unknown) => typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id))) {
+        return fail(req, 400, 'فهرست تست‌های بایگانی معتبر نیست.');
+      }
+      const { data, error } = await admin.from('mandegari_tests')
+        .update({ archived_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .in('id', ids).eq('status', 'done').is('archived_at', null)
+        .select('id');
+      if (error) throw error;
+      return json(req, 200, { ok: true, archived: (data || []).length });
     }
 
     if (action === 'pushPublicKey') {
